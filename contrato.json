@@ -1,0 +1,328 @@
+{
+  "versao": 1,
+  "tema": "Sistema de gerenciamento de eventos",
+  "descricao": "Usuários cadastram eventos e realizam inscrições. Qualquer pessoa vê os eventos; só quem criou o evento altera ou remove. Usuários logados se inscrevem, veem e cancelam suas próprias inscrições.",
+  "rotas": [
+    {
+      "metodo": "GET",
+      "caminho": "/eventos",
+      "acesso": "aberto",
+      "descricao": "Lista todos os eventos.",
+      "exemplos": [
+        {
+          "descricao": "Lista os eventos",
+          "requisicao": null,
+          "resposta": [
+            {
+              "id": 1,
+              "titulo": "Semana de Tecnologia",
+              "descricao": "Palestras e workshops de desenvolvimento web",
+              "local": "Auditório Principal",
+              "data": "2026-12-15",
+              "vagas": 100,
+              "usuario_id": 3
+            }
+          ],
+          "status": 200
+        }
+      ]
+    },
+    {
+      "metodo": "GET",
+      "caminho": "/eventos/:id",
+      "acesso": "aberto",
+      "descricao": "Detalha um evento.",
+      "exemplos": [
+        {
+          "descricao": "Evento existe",
+          "requisicao": null,
+          "resposta": {
+            "id": 1,
+            "titulo": "Semana de Tecnologia",
+            "descricao": "Palestras e workshops de desenvolvimento web",
+            "local": "Auditório Principal",
+            "data": "2026-12-15",
+            "vagas": 100,
+            "usuario_id": 3
+          },
+          "status": 200
+        },
+        {
+          "descricao": "Evento não existe",
+          "requisicao": null,
+          "resposta": { "erro": "Evento não encontrado" },
+          "status": 404
+        }
+      ]
+    },
+    {
+      "metodo": "POST",
+      "caminho": "/eventos",
+      "acesso": "logado",
+      "descricao": "Cadastra um evento. O dono é quem está logado.",
+      "exemplos": [
+        {
+          "descricao": "Dados válidos",
+          "requisicao": {
+            "titulo": "Semana de Tecnologia",
+            "descricao": "Palestras e workshops de desenvolvimento web",
+            "local": "Auditório Principal",
+            "data": "2026-12-15",
+            "vagas": 100
+          },
+          "resposta": {
+            "id": 1,
+            "titulo": "Semana de Tecnologia",
+            "descricao": "Palestras e workshops de desenvolvimento web",
+            "local": "Auditório Principal",
+            "data": "2026-12-15",
+            "vagas": 100,
+            "usuario_id": 3
+          },
+          "status": 201
+        },
+        {
+          "descricao": "Campo obrigatório ausente ou regra inválida (data passada ou vagas <= 0)",
+          "requisicao": {
+            "titulo": "Semana de Tecnologia",
+            "local": "Auditório Principal",
+            "data": "2020-01-01",
+            "vagas": 0
+          },
+          "resposta": { "erro": "Dados inválidos: verifique campos obrigatórios, data futura e vagas maior que zero" },
+          "status": 400
+        },
+        {
+          "descricao": "Sem token",
+          "requisicao": {
+            "titulo": "Semana de Tecnologia",
+            "descricao": "Palestras e workshops de desenvolvimento web",
+            "local": "Auditório Principal",
+            "data": "2026-12-15",
+            "vagas": 100
+          },
+          "resposta": { "erro": "Token ausente ou inválido" },
+          "status": 401
+        }
+      ]
+    },
+    {
+      "metodo": "PUT",
+      "caminho": "/eventos/:id",
+      "acesso": "dono",
+      "descricao": "Altera um evento. Só o dono pode.",
+      "exemplos": [
+        {
+          "descricao": "Dono altera o evento",
+          "requisicao": {
+            "titulo": "Semana de Tecnologia 2026",
+            "descricao": "Palestras e workshops atualizados",
+            "local": "Auditório Principal",
+            "data": "2026-12-15",
+            "vagas": 120
+          },
+          "resposta": {
+            "id": 1,
+            "titulo": "Semana de Tecnologia 2026",
+            "descricao": "Palestras e workshops atualizados",
+            "local": "Auditório Principal",
+            "data": "2026-12-15",
+            "vagas": 120,
+            "usuario_id": 3
+          },
+          "status": 200
+        },
+        {
+          "descricao": "Data no passado ou vagas inválidas",
+          "requisicao": {
+            "titulo": "Semana de Tecnologia",
+            "descricao": "Palestras e workshops",
+            "local": "Auditório Principal",
+            "data": "2020-05-10",
+            "vagas": -5
+          },
+          "resposta": { "erro": "A data deve ser futura e o número de vagas deve ser maior que zero" },
+          "status": 400
+        },
+        {
+          "descricao": "Sem token",
+          "requisicao": {
+            "titulo": "Semana de Tecnologia",
+            "descricao": "Palestras e workshops",
+            "local": "Auditório Principal",
+            "data": "2026-12-15",
+            "vagas": 100
+          },
+          "resposta": { "erro": "Token ausente ou inválido" },
+          "status": 401
+        },
+        {
+          "descricao": "Logado, mas não é o dono",
+          "requisicao": {
+            "titulo": "Semana de Tecnologia",
+            "descricao": "Palestras e workshops",
+            "local": "Auditório Principal",
+            "data": "2026-12-15",
+            "vagas": 100
+          },
+          "resposta": { "erro": "Sem permissão para alterar este evento" },
+          "status": 403
+        },
+        {
+          "descricao": "Evento não existe",
+          "requisicao": {
+            "titulo": "Semana de Tecnologia",
+            "descricao": "Palestras e workshops",
+            "local": "Auditório Principal",
+            "data": "2026-12-15",
+            "vagas": 100
+          },
+          "resposta": { "erro": "Evento não encontrado" },
+          "status": 404
+        }
+      ]
+    },
+    {
+      "metodo": "DELETE",
+      "caminho": "/eventos/:id",
+      "acesso": "dono",
+      "descricao": "Remove um evento. Só o dono pode.",
+      "exemplos": [
+        {
+          "descricao": "Dono remove o evento",
+          "requisicao": null,
+          "resposta": null,
+          "status": 204
+        },
+        {
+          "descricao": "Sem token",
+          "requisicao": null,
+          "resposta": { "erro": "Token ausente ou inválido" },
+          "status": 401
+        },
+        {
+          "descricao": "Logado, mas não é o dono",
+          "requisicao": null,
+          "resposta": { "erro": "Sem permissão para remover este evento" },
+          "status": 403
+        },
+        {
+          "descricao": "Evento não existe",
+          "requisicao": null,
+          "resposta": { "erro": "Evento não encontrado" },
+          "status": 404
+        }
+      ]
+    },
+    {
+      "metodo": "POST",
+      "caminho": "/inscricoes",
+      "acesso": "logado",
+      "descricao": "Realiza a inscrição do usuário logado em um evento.",
+      "exemplos": [
+        {
+          "descricao": "Inscrição realizada com sucesso",
+          "requisicao": { "evento_id": 1 },
+          "resposta": {
+            "id": 1,
+            "evento_id": 1,
+            "usuario_id": 5,
+            "data_inscricao": "2026-11-26",
+            "status": "ativa"
+          },
+          "status": 201
+        },
+        {
+          "descricao": "Falta o evento_id",
+          "requisicao": {},
+          "resposta": { "erro": "Campo obrigatório ausente: evento_id" },
+          "status": 400
+        },
+        {
+          "descricao": "Sem token",
+          "requisicao": { "evento_id": 1 },
+          "resposta": { "erro": "Token ausente ou inválido" },
+          "status": 401
+        },
+        {
+          "descricao": "Evento não existe",
+          "requisicao": { "evento_id": 999 },
+          "resposta": { "erro": "Evento não encontrado" },
+          "status": 404
+        }
+      ]
+    },
+    {
+      "metodo": "GET",
+      "caminho": "/inscricoes",
+      "acesso": "logado",
+      "descricao": "Lista as inscrições do usuário logado.",
+      "exemplos": [
+        {
+          "descricao": "Lista as inscrições do usuário",
+          "requisicao": null,
+          "resposta": [
+            {
+              "id": 1,
+              "evento_id": 1,
+              "usuario_id": 5,
+              "data_inscricao": "2026-11-26",
+              "status": "ativa"
+            }
+          ],
+          "status": 200
+        },
+        {
+          "descricao": "Sem token",
+          "requisicao": null,
+          "resposta": { "erro": "Token ausente ou inválido" },
+          "status": 401
+        }
+      ]
+    },
+    {
+      "metodo": "PUT",
+      "caminho": "/inscricoes/:id",
+      "acesso": "dono",
+      "descricao": "Atualiza o status da inscrição (ex: cancelar). Só o dono da inscrição pode alterar.",
+      "exemplos": [
+        {
+          "descricao": "Dono cancela a inscrição",
+          "requisicao": { "status": "cancelada" },
+          "resposta": {
+            "id": 1,
+            "evento_id": 1,
+            "usuario_id": 5,
+            "data_inscricao": "2026-11-26",
+            "status": "cancelada"
+          },
+          "status": 200
+        },
+        {
+          "descricao": "Status inválido",
+          "requisicao": { "status": "pendente" },
+          "resposta": { "erro": "Status inválido: use 'ativa' ou 'cancelada'" },
+          "status": 400
+        },
+        {
+          "descricao": "Sem token",
+          "requisicao": { "status": "cancelada" },
+          "resposta": { "erro": "Token ausente ou inválido" },
+          "status": 401
+        },
+        {
+          "descricao": "Logado, mas não é o dono da inscrição",
+          "requisicao": { "status": "cancelada" },
+          "resposta": { "erro": "Sem permissão para alterar esta inscrição" },
+          "status": 403
+        },
+        {
+          "descricao": "Inscrição não existe",
+          "requisicao": { "status": "cancelada" },
+          "resposta": { "erro": "Inscrição não encontrada" },
+          "status": 404
+        }
+      ]
+    }
+  ]
+}

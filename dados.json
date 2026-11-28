@@ -1,0 +1,12 @@
+{
+  "usuarios": [
+    {
+      "id": 1,
+      "nome": "Andressa",
+      "email": "andressa@email.com",
+      "senha": "a84c35f56044023583937142a43e96af:65e2dd41e257aab9251996ae44827ad6802c69afb80554397efd4d3979ace4fde8ddf031c808bf5d661b2746fbfd2271f7f8699d5aba9d8f49a166fe527ef243"
+    }
+  ],
+  "eventos": [],
+  "inscricoes": []
+}
